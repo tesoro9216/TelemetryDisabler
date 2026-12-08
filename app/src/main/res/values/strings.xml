@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TelemetryDisabler</string>
+    <string name="module_description">按目标隐藏应用数据上报，支持阻断、伪装或关闭</string>
+
+    <string name="nav_status">状态</string>
+    <string name="nav_targets">目标</string>
+    <string name="nav_logs">日志</string>
+    <string name="nav_settings">设置</string>
+
+    <string name="title_status">保护状态</string>
+    <string name="title_targets">拦截目标</string>
+    <string name="title_logs">事件日志</string>
+    <string name="title_settings">设置</string>
+
+<string name="intercepted_apps_count">拦截应用</string>
+    <string name="protection_count">保护次数</string>
+
+    <string name="target_not_installed">目标不存在</string>
+    <string name="target_version_unknown">版本未知</string>
+    <string name="hook_ready">已就绪</string>
+    <string name="hook_fallback">入口未适配，URL 阻断可用</string>
+    <string name="hook_unsupported">未适配，无可用 Hook</string>
+    <string name="hook_waiting">等待目标进程启动</string>
+    <string name="lsposed_current_label">LSPosed</string>
+    <string name="lsposed_connected">已连接</string>
+    <string name="lsposed_disconnected">未连接</string>
+    <string name="last_event_label">最近事件</string>
+    <string name="last_event_none">暂无事件</string>
+
+
+    <string name="app_intro_title">隐藏应用数据上报</string>
+    <string name="app_intro_body">通过 LSPosed 按目标处理运营商组件上报中的应用数据：可隐藏应用列表、使用时长和应用流量，也可选择阻断、伪装或关闭。所有目标默认关闭。</string>
+    <string name="target_status_label">目标状态</string>
+    <string name="target_installed_with_version">已安装 · 版本 %1$s</string>
+    <string name="target_not_installed_short">目标不存在</string>
+    <string name="target_modes_unavailable">目标不存在</string>
+    <string name="lsposed_scope_count">作用域 %1$d/%2$d</string>
+    <string name="registration_no_app_data">该应用不上报应用数据，隐藏应用数据不可用</string>
+    <string name="mode_hide">隐藏应用数据</string>
+    <string name="mode_hide_desc">保留设备、SIM 和注册数据，仅移除应用列表、使用时长和应用流量。</string>
+    <string name="hide_preinstalled_apps">隐藏预装应用列表</string>
+    <string name="hide_preinstalled_apps_desc">开启后，隐藏应用数据时同时移除预装应用列表；WiFi 列表不受影响。</string>
+    <string name="mode_unavailable_switched_off">当前模式不可用，已切换到关闭</string>
+    <string name="mode_unavailable">模式不可用</string>
+    <string name="risk_warning_title">风险提示</string>
+    <string name="risk_warning_body">阻断或阻断并伪装可能影响运营商注册、SIM 卡服务、VoLTE/5G、短信开通或其他运营商相关功能。请确认了解影响后再使用。</string>
+    <string name="mode_title">拦截模式</string>
+<string name="mode_spoof">阻断并伪装</string>
+    <string name="mode_block">阻断</string>
+    <string name="mode_off">关闭</string>
+    <string name="mode_spoof_desc">阻断请求，并让目标认为已经成功发送，不产生重试队列。</string>
+    <string name="mode_block_desc">阻断请求，让目标按失败处理，可能进入重试队列。</string>
+    <string name="mode_off_desc">不拦截、不伪装，静默放行所有请求。</string>
+
+<string name="settings_strategy">拦截策略</string>
+    <string name="compact_logs">精简日志</string>
+    <string name="compact_logs_desc">只显示隐藏、伪装、阻断、网络阻断和错误事件，隐藏安装与模块设置变更日志。</string>
+
+    <string name="about_title">关于</string>
+    <string name="version_label">版本</string>
+    <string name="module_state_active">LSPosed 服务已连接</string>
+    <string name="module_state_inactive">LSPosed 服务未连接</string>
+    <string name="target_package_label">目标包名</string>
+
+    <string name="logs_title">事件日志</string>
+    <string name="clear_logs">清空</string>
+    <string name="export_logs">导出</string>
+    <string name="export_logs_empty">暂无可导出的日志</string>
+    <string name="export_logs_success">日志已导出</string>
+    <string name="export_logs_failed">日志导出失败</string>
+    <string name="logs_empty">暂无日志</string>
+    <string name="logs_empty_compact">暂无日志</string>
+    <string name="logs_waiting_lsposed">LSPosed 未连接，暂时无法读取运行日志。</string>
+    <string name="toast_cleared">日志已清空</string>
+    <string name="log_type_spoof">伪装成功</string>
+    <string name="log_type_block">已阻断</string>
+<string name="log_type_observe">观察（旧记录）</string>
+    <string name="log_type_selftest">自检</string>
+    <string name="log_type_redact">已隐藏</string>
+    <string name="log_type_install">Hook 初始化</string>
+    <string name="log_type_network">网络阻断</string>
+    <string name="log_type_error">错误</string>
+    <string name="log_type_unknown">事件</string>
+    <string name="log_time_unknown">时间未知</string>
+    <string name="log_msg_hook_ready">已就绪</string>
+    <string name="log_msg_hook_fallback">入口未适配，URL 阻断可用</string>
+    <string name="log_msg_hook_unsupported">未适配</string>
+    <string name="log_msg_hook_init">状态：%1$s · 入口：%2$s · 版本：%3$s</string>
+    <string name="log_msg_spoof">运营商上报已拦截并伪装成功</string>
+    <string name="log_msg_block">运营商上报已阻断</string>
+    <string name="log_msg_network">运营商域名已在网络层阻断</string>
+    <string name="log_msg_selftest_true">自检成功：发送函数返回 true</string>
+    <string name="log_msg_selftest_false">自检完成：发送函数返回 false</string>
+    <string name="log_msg_selftest_unavailable">当前目标或模式不支持自检</string>
+    <string name="log_msg_selftest_failed">自检失败</string>
+    <string name="log_msg_hook_failed">Hook 安装失败</string>
+    <string name="log_msg_redact">已从上报中移除应用列表、使用时长和应用流量</string>
+
+    <string name="module_version_unknown">未知</string>
+</resources>

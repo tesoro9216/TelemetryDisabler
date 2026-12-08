@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TelemetryDisabler" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/td_primary</item>
+        <item name="colorOnPrimary">@color/td_on_primary</item>
+        <item name="colorPrimaryContainer">@color/td_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/td_on_primary_container</item>
+        <item name="colorSecondary">@color/td_secondary</item>
+        <item name="colorOnSecondary">@color/td_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/td_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/td_on_secondary_container</item>
+        <item name="colorSurface">@color/td_surface</item>
+        <item name="colorOnSurface">@color/td_on_surface</item>
+        <item name="colorSurfaceVariant">@color/td_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/td_on_surface_variant</item>
+        <item name="colorOutline">@color/td_outline</item>
+        <item name="colorError">@color/td_error</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

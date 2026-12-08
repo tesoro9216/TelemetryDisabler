@@ -1,0 +1,4 @@
+storeFile=C:/path/to/tesoro-release.p12
+storePassword=change-me
+keyAlias=tesoro
+keyPassword=change-me

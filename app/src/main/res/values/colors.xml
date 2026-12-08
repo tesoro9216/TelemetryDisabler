@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#006A6A</color>
+    <color name="td_primary">#006A6A</color>
+    <color name="td_on_primary">#FFFFFF</color>
+    <color name="td_primary_container">#9CF1EF</color>
+    <color name="td_on_primary_container">#002020</color>
+    <color name="td_secondary">#4A6363</color>
+    <color name="td_on_secondary">#FFFFFF</color>
+    <color name="td_secondary_container">#CCE8E7</color>
+    <color name="td_on_secondary_container">#051F1F</color>
+    <color name="td_surface">#FAFDFC</color>
+    <color name="td_on_surface">#191C1C</color>
+    <color name="td_surface_variant">#DAE5E4</color>
+    <color name="td_on_surface_variant">#3F4949</color>
+    <color name="td_outline">#6F7979</color>
+    <color name="td_error">#BA1A1A</color>
+    <color name="td_nav_bg">#C0E8EDF5</color>
+</resources>
