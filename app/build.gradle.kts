@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 val signingProperties = Properties().apply {
@@ -27,17 +26,25 @@ val hasCustomSigning = listOf(
     keyPasswordValue
 ).all { !it.isNullOrBlank() }
 
+val appVersionName = providers.gradleProperty("appVersionName")
+    .orElse("0.2.0")
+    .get()
+val appVersionCode = providers.gradleProperty("appVersionCode")
+    .orElse("20")
+    .get()
+    .toInt()
+
 android {
     namespace = "io.tesoro.telemetrydisabler"
-    compileSdk = 36
-    buildToolsVersion = "36.0.0"
+    compileSdk = 37
+    buildToolsVersion = "37.0.0"
 
     defaultConfig {
         applicationId = "io.tesoro.telemetrydisabler"
         minSdk = 28
         targetSdk = 34
-        versionCode = 10
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     signingConfigs {
@@ -78,10 +85,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         viewBinding = true
     }
@@ -104,7 +107,7 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.8.5")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
 
-    implementation("io.github.libxposed:service:101.0.0")
-    compileOnly("io.github.libxposed:api:101.0.0")
+    implementation("io.github.libxposed:service:102.0.0")
+    compileOnly("io.github.libxposed:api:102.0.0")
 
 }

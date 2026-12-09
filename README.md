@@ -6,7 +6,7 @@ TelemetryDisabler 是一个 LSPosed 模块，用于按目标处理运营商组�
 
 ![License](https://img.shields.io/badge/License-GPL--3.0--or--later-orange)
 ![Android](https://img.shields.io/badge/Android-9%2B-green)
-![LSPosed](https://img.shields.io/badge/LSPosed-API%20101%2B-blue)
+![LSPosed](https://img.shields.io/badge/LSPosed-API%20102%2B-blue)
 
 ## 截图
 
@@ -80,7 +80,7 @@ TelemetryDisabler 是一个 LSPosed 模块，用于按目标处理运营商组�
 
 - Android 9（API 28）及以上
 - 已获取 Root
-- 已安装 LSPosed（当前设备验证版本：v2.2.2）
+- 已安装 LSPosed 2.1+（当前设备验证版本：v2.2.2，支持 API 102）
 - 至少安装一个目标应用
 
 ## 安装
@@ -154,6 +154,7 @@ INSTALL、OBSERVE、模块设置变更等非重要事件不会写入存储。开
 
 ## 已知限制
 
+- 模块最低要求 LSPosed API 102；API 101 框架不会加载本模块
 - SystemHelper 3.x / 4.0.x、RegService、运营商服务仅完成静态适配或部分真机验证
 - 目标更新后类名/方法名可能变化，隐藏或阻断可能失效
 - 隐藏应用数据依赖目标版本的数据采集路径；不同 ROM/版本可能需要补充适配
@@ -165,14 +166,14 @@ INSTALL、OBSERVE、模块设置变更等非重要事件不会写入存储。开
 当前本地构建环境：
 
 - JDK 21
-- Gradle 8.9
-- AGP 8.7.3
-- Kotlin 2.2.10
-- compileSdk 36
-- buildTools 36.0.0
+- Gradle 9.3.1
+- AGP 9.1.1
+- Kotlin 由 AGP 内置
+- compileSdk 37
+- buildTools 37.0.0
 - minSdk 28
 - targetSdk 34
-- libxposed API/service 101.0.0
+- libxposed API/service 102.0.0
 
 ```bash
 # Windows
@@ -183,6 +184,13 @@ gradlew.bat assembleDebug
 ```
 
 > 仓库已包含 Gradle Wrapper；GitHub Actions 会在推送和 Pull Request 时构建 Debug APK。
+
+Release 通过 GitHub Actions 手动触发：
+
+- 打开 Actions → Release → Run workflow
+- 选择 `main` 分支
+- 输入 `versionName`、`versionCode`，默认创建草稿 Release
+- 工作流使用 Repository Secrets 中的 keystore 完成签名，并上传 APK 与 SHA256SUMS.txt
 
 ## 参与贡献
 

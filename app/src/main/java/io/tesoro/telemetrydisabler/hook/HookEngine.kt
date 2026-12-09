@@ -5,7 +5,6 @@ import android.app.usage.UsageStats
 import android.app.usage.UsageStatsManager
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
-import android.content.pm.PackageManager
 import io.github.libxposed.api.XposedInterface.Chain
 import io.github.libxposed.api.XposedInterface.ExceptionMode
 import io.github.libxposed.api.XposedModule
@@ -279,7 +278,6 @@ class HookEngine(
 
     private fun installAppListRedaction() {
         val classes = listOf(
-            "android.content.pm.PackageManager",
             "android.app.ApplicationPackageManager"
         ).mapNotNull { name ->
             runCatching { Class.forName(name, false, classLoader) }.getOrNull()
