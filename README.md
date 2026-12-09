@@ -102,7 +102,7 @@ gradlew.bat assembleDebug
 ./gradlew assembleDebug
 ```
 
-GitHub Actions 会在推送和 Pull Request 时构建 Debug APK。Release 需要手动运行 **Actions → Release → Run workflow**，输入 `versionName` 和 `versionCode`；默认生成草稿 Release，使用 Repository Secrets 完成签名，并上传 APK 和 `SHA256SUMS.txt`。
+
 
 ## 参与贡献
 
