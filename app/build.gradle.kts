@@ -27,10 +27,10 @@ val hasCustomSigning = listOf(
 ).all { !it.isNullOrBlank() }
 
 val appVersionName = providers.gradleProperty("appVersionName")
-    .orElse("0.2.0")
+    .orElse("0.3.0")
     .get()
 val appVersionCode = providers.gradleProperty("appVersionCode")
-    .orElse("20")
+    .orElse("30")
     .get()
     .toInt()
 
