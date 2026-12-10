@@ -53,10 +53,6 @@
     <string name="mode_block_desc">阻断请求，让目标按失败处理，可能进入重试队列。</string>
     <string name="mode_off_desc">不拦截、不伪装，静默放行所有请求。</string>
 
-<string name="settings_strategy">拦截策略</string>
-    <string name="compact_logs">精简日志</string>
-    <string name="compact_logs_desc">只显示隐藏、伪装、阻断、网络阻断和错误事件，隐藏安装与模块设置变更日志。</string>
-
     <string name="about_title">关于</string>
     <string name="version_label">版本</string>
     <string name="module_state_active">LSPosed 服务已连接</string>
@@ -70,7 +66,6 @@
     <string name="export_logs_success">日志已导出</string>
     <string name="export_logs_failed">日志导出失败</string>
     <string name="logs_empty">暂无日志</string>
-    <string name="logs_empty_compact">暂无日志</string>
     <string name="logs_waiting_lsposed">LSPosed 未连接，暂时无法读取运行日志。</string>
     <string name="toast_cleared">日志已清空</string>
     <string name="log_type_spoof">伪装成功</string>

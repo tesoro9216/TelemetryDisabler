@@ -8,10 +8,6 @@ class AppPrefs(context: Context) {
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
 
-    var compactLogs: Boolean
-        get() = prefs.getBoolean(KEY_COMPACT_LOGS, false)
-        set(value) = prefs.edit().putBoolean(KEY_COMPACT_LOGS, value).apply()
-
     var hidePreinstalledApps: Boolean
         get() = prefs.getBoolean(KEY_HIDE_PREINSTALLED, false)
         set(value) = prefs.edit().putBoolean(KEY_HIDE_PREINSTALLED, value).apply()
@@ -53,7 +49,6 @@ class AppPrefs(context: Context) {
         }
         return JSONObject().apply {
             put("modes", modes)
-            put("compact_logs", compactLogs)
             put("hide_preinstalled", hidePreinstalledApps)
         }.toString()
     }
@@ -63,7 +58,6 @@ class AppPrefs(context: Context) {
         private const val KEY_LEGACY_MODE = "mode"
         private const val KEY_MODE_PREFIX = "mode_"
         private const val KEY_MODES_RESET_V2 = "modes_reset_v2"
-        private const val KEY_COMPACT_LOGS = "compact_logs"
         private const val KEY_HIDE_PREINSTALLED = "hide_preinstalled"
     }
 }

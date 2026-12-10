@@ -1,11 +1,13 @@
 package io.tesoro.telemetrydisabler.hook
 
 import android.content.Context
-import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
+import androidx.core.net.toUri
 import io.github.libxposed.api.XposedModule
-import io.tesoro.telemetrydisabler.data.LogPolicy
+import java.util.UUID
 import org.json.JSONObject
 
 class RuntimeLogger(
@@ -14,19 +16,13 @@ class RuntimeLogger(
     private val authority: String,
     private val targetPackage: String
 ) {
-    @Volatile
-    private var compactLogs = false
-
-    fun updateCompactLogs(value: Boolean) {
-        compactLogs = value
-    }
+    private val retryHandler = Handler(Looper.getMainLooper())
 
     fun status(statusJson: String) {
         send("status", statusJson)
     }
 
     fun debug(message: String) {
-        if (compactLogs) return
         module.log(Log.INFO, TAG, message)
     }
 
@@ -46,7 +42,7 @@ class RuntimeLogger(
         event("NETWORK", host, message)
     }
 
-fun redact(host: String?, message: String) {
+    fun redact(host: String?, message: String) {
         event("REDACT", host, message)
     }
 
@@ -60,11 +56,8 @@ fun redact(host: String?, message: String) {
     }
 
     private fun event(type: String, host: String?, message: String) {
-        if (compactLogs && !LogPolicy.isEssential(type)) {
-            return
-        }
-        module.log(Log.INFO, TAG, "$type $message${host?.let { " ($it)" } ?: ""}")
-val json = JSONObject()
+        val json = JSONObject()
+            .put("id", UUID.randomUUID().toString())
             .put("t", System.currentTimeMillis())
             .put("type", type)
             .put("msg", message)
@@ -77,19 +70,32 @@ val json = JSONObject()
     private fun send(method: String, json: String) {
         val context = contextProvider() ?: return
         val extras = Bundle().apply { putString("json", json) }
-        runCatching {
-            context.contentResolver.call(
-                Uri.parse("content://$authority"),
-                method,
-                null,
-                extras
-            )
-        }.onFailure {
-            module.log(Log.ERROR, TAG, "runtime provider call failed: $method", it)
+
+        fun attempt(remaining: Int) {
+            val failure = runCatching {
+                val result = context.contentResolver.call(
+                    "content://$authority".toUri(),
+                    method,
+                    null,
+                    extras
+                )
+                if (result == null) throw IllegalStateException("runtime provider returned null")
+            }.exceptionOrNull()
+            if (failure == null) return
+
+            if (remaining > 0 && failure !is SecurityException) {
+                retryHandler.postDelayed({ attempt(remaining - 1) }, RETRY_DELAY_MS)
+            } else {
+                module.log(Log.ERROR, TAG, "runtime provider call failed: $method", failure)
+            }
         }
+
+        attempt(MAX_RETRIES)
     }
 
     companion object {
         private const val TAG = "TelemetryDisabler"
+        private const val MAX_RETRIES = 15
+        private const val RETRY_DELAY_MS = 1000L
     }
 }

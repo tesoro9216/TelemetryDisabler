@@ -14,7 +14,6 @@ object RemoteBridge : XposedServiceHelper.OnServiceListener {
     private var currentService: XposedService? = null
     private var initialized = false
     private lateinit var appPrefs: AppPrefs
-    private lateinit var appContext: Context
 
     private val prefListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> syncConfig() }
@@ -22,11 +21,7 @@ object RemoteBridge : XposedServiceHelper.OnServiceListener {
     fun init(context: Context) {
         if (initialized) return
         initialized = true
-        appContext = context.applicationContext
-        appPrefs = AppPrefs(appContext)
-        if (appPrefs.compactLogs) {
-            RuntimeStore.pruneForCompact(appContext)
-        }
+        appPrefs = AppPrefs(context.applicationContext)
         appPrefs.register(prefListener)
         XposedServiceHelper.registerListener(this)
     }
@@ -52,17 +47,6 @@ object RemoteBridge : XposedServiceHelper.OnServiceListener {
                 .putString(CONFIG_KEY, appPrefs.configJson())
                 .apply()
         }
-    }
-
-    fun runtimePrefs(): SharedPreferences = RuntimeStore.prefs(appContext)
-
-    fun statusJson(packageName: String): String? =
-        runtimePrefs().getString(RuntimeStore.KEY_STATUS_PREFIX + packageName, null)
-
-    fun eventsJson(): String? = runtimePrefs().getString(RuntimeStore.KEY_EVENTS, null)
-
-    fun clearEvents() {
-        RuntimeStore.clear(appContext)
     }
 
     fun frameworkLabel(): String? {

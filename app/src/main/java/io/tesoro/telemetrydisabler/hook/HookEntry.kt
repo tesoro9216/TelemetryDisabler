@@ -35,7 +35,6 @@ class HookEntry : XposedModule() {
                 targetPackage = profile.packageName
             )
             val config = HookConfig.fromJson(configPrefs.getString(CONFIG_KEY, null))
-            logger.updateCompactLogs(config.compactLogs)
             val engine = HookEngine(this, param.classLoader, logger, profile)
             val report = engine.install(config)
 
@@ -81,7 +80,6 @@ class HookEntry : XposedModule() {
             if (key == null || key == CONFIG_KEY) {
                 val updated = HookConfig.fromJson(configPrefs.getString(CONFIG_KEY, null))
                 engine.updateConfig(updated)
-                logger.updateCompactLogs(updated.compactLogs)
                 logger.debug("module settings changed: modes=${updated.modes}")
             }
         }

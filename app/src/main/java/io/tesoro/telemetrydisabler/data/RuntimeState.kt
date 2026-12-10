@@ -1,5 +1,6 @@
 package io.tesoro.telemetrydisabler.data
 
+import android.content.Context
 import org.json.JSONObject
 
 data class RuntimeState(
@@ -12,20 +13,30 @@ data class RuntimeState(
     val hiddenCount: Int
 )
 
-fun loadRuntimeState(packageName: String): RuntimeState {
-    val status = RemoteBridge.statusJson(packageName)
-    val prefs = RemoteBridge.runtimePrefs()
+fun loadRuntimeState(context: Context, packageName: String): RuntimeState =
+    loadRuntimeState(context, packageName, RuntimeStore.counts(context))
+
+fun loadRuntimeStates(context: Context): Map<String, RuntimeState> {
+    val counts = RuntimeStore.counts(context)
+    return TargetProfiles.ALL.associate {
+        it.packageName to loadRuntimeState(context, it.packageName, counts)
+    }
+}
+
+private fun loadRuntimeState(
+    context: Context,
+    packageName: String,
+    counts: RuntimeCounts
+): RuntimeState {
+    val status = RuntimeStore.status(context, packageName)
     val json = runCatching { status?.let { JSONObject(it) } }.getOrNull()
     return RuntimeState(
         state = json?.optString("state")?.takeIf { it.isNotBlank() },
         updated = json?.optLong("updated", 0L) ?: 0L,
         primaryReady = json?.optBoolean("primary_ready", false) ?: false,
         hideReady = json?.optBoolean("hide_ready", false) ?: false,
-        blockedCount = prefs.getInt(RuntimeStore.KEY_BLOCKED_COUNT, 0),
-        spoofCount = prefs.getInt(RuntimeStore.KEY_SPOOF_COUNT, 0),
-        hiddenCount = prefs.getInt(RuntimeStore.KEY_HIDDEN_COUNT, 0)
+        blockedCount = counts.blocked,
+        spoofCount = counts.spoof,
+        hiddenCount = counts.hidden
     )
 }
-
-fun loadRuntimeStates(): Map<String, RuntimeState> =
-    TargetProfiles.ALL.associate { it.packageName to loadRuntimeState(it.packageName) }

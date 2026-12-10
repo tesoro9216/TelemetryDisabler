@@ -1,8 +1,5 @@
 package io.tesoro.telemetrydisabler.data
 
-import org.json.JSONArray
-import org.json.JSONObject
-
 data class LogEvent(
     val time: Long,
     val type: String,
@@ -10,25 +7,6 @@ data class LogEvent(
     val host: String?,
     val appPackage: String?
 )
-
-fun parseLogEvents(raw: String?): List<LogEvent> {
-    if (raw.isNullOrBlank()) return emptyList()
-    val array = runCatching { JSONArray(raw) }.getOrNull() ?: return emptyList()
-    return buildList {
-        for (i in array.length() - 1 downTo 0) {
-            val item = array.optJSONObject(i) ?: continue
-            add(
-                LogEvent(
-                    time = item.optLong("t", 0L),
-                    type = item.optString("type", "EVENT"),
-message = item.optString("msg", ""),
-                    host = item.optString("host", "").takeIf { it.isNotBlank() },
-                    appPackage = item.optString("app", "").takeIf { it.isNotBlank() }
-                )
-            )
-        }
-    }
-}
 
 data class TargetInfo(
     val installed: Boolean,

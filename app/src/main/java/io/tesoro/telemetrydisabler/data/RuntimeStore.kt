@@ -1,40 +1,65 @@
 package io.tesoro.telemetrydisabler.data
 
 import android.content.Context
-import android.content.SharedPreferences
-import org.json.JSONArray
+import android.net.Uri
+import androidx.core.net.toUri
+import java.util.UUID
 
 object RuntimeStore {
-    const val PREFERENCES_NAME = "td_runtime_store"
-    const val KEY_STATUS_PREFIX = "status_json_"
-    const val KEY_EVENTS = "events_json"
-    const val KEY_BLOCKED_COUNT = "blocked_count"
-    const val KEY_SPOOF_COUNT = "spoof_count"
-    const val KEY_HIDDEN_COUNT = "hidden_count"
+    private const val AUTHORITY_SUFFIX = ".runtime"
+    private const val PATH_EVENTS = "events"
+    private const val PATH_STATUS = "status"
+    const val MAX_EVENTS = RuntimeDatabase.MAX_EVENTS
+    const val MAX_MESSAGE_CHARS = 8192
 
-    fun prefs(context: Context): SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    fun insertEvent(
+        context: Context,
+        eventId: String?,
+        time: Long,
+        type: String,
+        appPackage: String,
+        host: String?,
+        message: String
+    ): Boolean {
+        val safeId = eventId?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()
+        val safeMessage = message.take(MAX_MESSAGE_CHARS)
+        val safeHost = host?.take(512)
+        return RuntimeDatabase.get(context).insertEvent(
+            eventId = safeId,
+            time = time,
+            type = type,
+            appPackage = appPackage,
+            host = safeHost,
+            message = safeMessage
+        )
+    }
+
+    fun putStatus(context: Context, appPackage: String, statusJson: String) {
+        RuntimeDatabase.get(context).putStatus(appPackage, statusJson)
+    }
+
+    fun status(context: Context, appPackage: String): String? =
+        runCatching { RuntimeDatabase.get(context).status(appPackage) }.getOrNull()
+
+    fun events(context: Context, limit: Int = MAX_EVENTS): List<LogEvent> =
+        runCatching { RuntimeDatabase.get(context).events(limit) }.getOrDefault(emptyList())
+
+    fun counts(context: Context): RuntimeCounts =
+        runCatching { RuntimeDatabase.get(context).counts() }
+            .getOrDefault(RuntimeCounts(0, 0, 0))
 
     fun clear(context: Context) {
-        prefs(context).edit()
-            .putString(KEY_EVENTS, "[]")
-            .putInt(KEY_BLOCKED_COUNT, 0)
-            .putInt(KEY_SPOOF_COUNT, 0)
-            .putInt(KEY_HIDDEN_COUNT, 0)
-            .apply()
+        RuntimeDatabase.get(context).clearEvents()
+        context.contentResolver.notifyChange(eventsUri(context), null)
     }
 
-    fun pruneForCompact(context: Context) {
-        val store = prefs(context)
-        val array = runCatching { JSONArray(store.getString(KEY_EVENTS, "[]")) }
-            .getOrElse { JSONArray() }
-        val kept = JSONArray()
-        for (i in 0 until array.length()) {
-            val item = array.optJSONObject(i) ?: continue
-            if (LogPolicy.isEssential(item.optString("type"))) {
-                kept.put(item)
-            }
-        }
-        store.edit().putString(KEY_EVENTS, kept.toString()).apply()
+    fun trim(context: Context) {
+        runCatching { RuntimeDatabase.get(context).trim() }
     }
+
+    fun eventsUri(context: Context): Uri =
+        "content://${context.packageName}$AUTHORITY_SUFFIX/$PATH_EVENTS".toUri()
+
+    fun statusUri(context: Context): Uri =
+        "content://${context.packageName}$AUTHORITY_SUFFIX/$PATH_STATUS".toUri()
 }

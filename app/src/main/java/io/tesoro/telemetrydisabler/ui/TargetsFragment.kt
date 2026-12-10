@@ -98,7 +98,7 @@ class TargetsFragment : Fragment() {
         card.modeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (suppressModeCheck || !isChecked) return@addOnButtonCheckedListener
             val mode = modeForId(checkedId)
-            if (!isModeAllowed(profile, mode, loadRuntimeState(profile.packageName), card)) {
+            if (!isModeAllowed(profile, mode, loadRuntimeState(requireContext(), profile.packageName), card)) {
                 Toast.makeText(requireContext(), R.string.mode_unavailable, Toast.LENGTH_SHORT).show()
                 refresh()
                 return@addOnButtonCheckedListener
@@ -119,7 +119,7 @@ class TargetsFragment : Fragment() {
         TargetProfiles.ALL.forEach { profile ->
             val card = cards[profile] ?: return@forEach
             val target = TargetInfoLoader.load(requireContext(), profile.packageName)
-            val runtime = loadRuntimeState(profile.packageName)
+            val runtime = loadRuntimeState(requireContext(), profile.packageName)
             val display = displayCache.getOrPut(profile.packageName) {
                 TargetDisplayLoader.load(requireContext(), profile)
             }

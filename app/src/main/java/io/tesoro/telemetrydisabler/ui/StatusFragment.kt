@@ -16,8 +16,8 @@ import io.tesoro.telemetrydisabler.data.TargetInfoLoader
 import io.tesoro.telemetrydisabler.data.TargetMode
 import io.tesoro.telemetrydisabler.data.TargetProfile
 import io.tesoro.telemetrydisabler.data.TargetProfiles
+import io.tesoro.telemetrydisabler.data.RuntimeStore
 import io.tesoro.telemetrydisabler.data.loadRuntimeStates
-import io.tesoro.telemetrydisabler.data.parseLogEvents
 import io.tesoro.telemetrydisabler.databinding.FragmentStatusBinding
 import java.text.DateFormat
 import java.util.Date
@@ -72,7 +72,7 @@ class StatusFragment : Fragment() {
         if (!isAdded) return
         val context = requireContext()
         val prefs = AppPrefs(context)
-        val states = loadRuntimeStates()
+        val states = loadRuntimeStates(context)
         val installed = TargetProfiles.ALL.associateWith {
             TargetInfoLoader.load(context, it.packageName).installed
         }
@@ -82,8 +82,8 @@ class StatusFragment : Fragment() {
         }
         binding.textInterceptedApps.text = activeTargets.toString()
 
-        val protectionCount = states.values.sumOf {
-            it.blockedCount + it.spoofCount + it.hiddenCount
+        val protectionCount = RuntimeStore.counts(context).let {
+            it.blocked + it.spoof + it.hidden
         }
         binding.textProtectionCount.text = protectionCount.toString()
 
@@ -139,7 +139,7 @@ class StatusFragment : Fragment() {
     }
 
     private fun updateLastEvent() {
-        val event = parseLogEvents(RemoteBridge.eventsJson()).firstOrNull()
+        val event = RuntimeStore.events(requireContext(), 1).firstOrNull()
         if (event == null) {
             binding.textLastEvent.setText(R.string.last_event_none)
             return

@@ -1,6 +1,6 @@
 package io.tesoro.telemetrydisabler.ui
 
-import android.content.SharedPreferences
+import android.database.ContentObserver
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -12,12 +12,10 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import io.tesoro.telemetrydisabler.R
-import io.tesoro.telemetrydisabler.data.AppPrefs
 import io.tesoro.telemetrydisabler.data.LogEvent
 import io.tesoro.telemetrydisabler.data.LogExporter
-import io.tesoro.telemetrydisabler.data.LogPolicy
 import io.tesoro.telemetrydisabler.data.RemoteBridge
-import io.tesoro.telemetrydisabler.data.parseLogEvents
+import io.tesoro.telemetrydisabler.data.RuntimeStore
 import io.tesoro.telemetrydisabler.databinding.FragmentLogsBinding
 
 class LogsFragment : Fragment() {
@@ -28,15 +26,14 @@ class LogsFragment : Fragment() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val refreshRunnable = Runnable { refresh() }
-    private val runtimePrefListener =
-        SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> scheduleRefresh() }
+    private val eventsObserver = object : ContentObserver(handler) {
+        override fun onChange(selfChange: Boolean) {
+            scheduleRefresh()
+        }
+    }
 
-    private var listenerRegistered = false
-    private var lastRaw: String? = null
-    private var lastCompact: Boolean? = null
-    private var lastServiceConnected: Boolean? = null
+    private var observerRegistered = false
     private var visibleEvents: List<LogEvent> = emptyList()
-    private var visibleCompact = false
     private var pendingExportJson: String? = null
     private val exportDocument = registerForActivityResult(
         ActivityResultContracts.CreateDocument(LogExporter.MIME_TYPE)
@@ -67,47 +64,51 @@ class LogsFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         handler.removeCallbacks(refreshRunnable)
-        registerRuntimeListener()
+        registerRuntimeObserver()
         refresh()
     }
 
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(refreshRunnable)
-        unregisterRuntimeListener()
+        unregisterRuntimeObserver()
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (hidden) {
             handler.removeCallbacks(refreshRunnable)
-            unregisterRuntimeListener()
+            unregisterRuntimeObserver()
         } else {
-            registerRuntimeListener()
+            registerRuntimeObserver()
             refresh()
         }
     }
 
     override fun onDestroyView() {
         handler.removeCallbacks(refreshRunnable)
-        unregisterRuntimeListener()
-        lastRaw = null
-        lastCompact = null
-        lastServiceConnected = null
+        unregisterRuntimeObserver()
+        pendingExportJson = null
         super.onDestroyView()
         _binding = null
     }
 
-    private fun registerRuntimeListener() {
-        if (listenerRegistered) return
-        RemoteBridge.runtimePrefs().registerOnSharedPreferenceChangeListener(runtimePrefListener)
-        listenerRegistered = true
+    private fun registerRuntimeObserver() {
+        if (observerRegistered) return
+        requireContext().contentResolver.registerContentObserver(
+            RuntimeStore.eventsUri(requireContext()),
+            true,
+            eventsObserver
+        )
+        observerRegistered = true
     }
 
-    private fun unregisterRuntimeListener() {
-        if (!listenerRegistered) return
-        RemoteBridge.runtimePrefs().unregisterOnSharedPreferenceChangeListener(runtimePrefListener)
-        listenerRegistered = false
+    private fun unregisterRuntimeObserver() {
+        if (!observerRegistered) return
+        runCatching {
+            requireContext().contentResolver.unregisterContentObserver(eventsObserver)
+        }
+        observerRegistered = false
     }
 
     private fun scheduleRefresh() {
@@ -117,22 +118,12 @@ class LogsFragment : Fragment() {
 
     private fun refresh() {
         if (!isAdded) return
-        val compact = AppPrefs(requireContext()).compactLogs
-        val raw = RemoteBridge.eventsJson()
+        val context = requireContext()
         val serviceConnected = RemoteBridge.service() != null
-        if (raw == lastRaw && compact == lastCompact && serviceConnected == lastServiceConnected) {
-            return
-        }
-        lastRaw = raw
-        lastCompact = compact
-        lastServiceConnected = serviceConnected
-
-        val events = parseLogEvents(raw).let { all ->
-            if (compact) all.filter { LogPolicy.isEssential(it.type) } else all
-        }
+        val events = RuntimeStore.events(context)
         visibleEvents = events
-        visibleCompact = compact
         binding.buttonExport.isEnabled = events.isNotEmpty()
+
         val layoutManager = binding.recyclerLogs.layoutManager as? LinearLayoutManager
         val wasAtTop = layoutManager == null ||
             layoutManager.findFirstVisibleItemPosition() <= 0
@@ -145,10 +136,10 @@ class LogsFragment : Fragment() {
         binding.recyclerLogs.visibility = if (events.isEmpty()) View.GONE else View.VISIBLE
         binding.textEmpty.visibility = if (events.isEmpty()) View.VISIBLE else View.GONE
         binding.textEmpty.setText(
-            when {
-                !serviceConnected -> R.string.logs_waiting_lsposed
-                compact -> R.string.logs_empty_compact
-                else -> R.string.logs_empty
+            if (!serviceConnected) {
+                R.string.logs_waiting_lsposed
+            } else {
+                R.string.logs_empty
             }
         )
     }
@@ -162,8 +153,7 @@ class LogsFragment : Fragment() {
         val json = runCatching {
             LogExporter.buildJson(
                 context = context,
-                events = visibleEvents.toList(),
-                compactLogs = visibleCompact
+                events = visibleEvents.toList()
             )
         }.getOrNull()
         if (json == null) {
@@ -191,8 +181,9 @@ class LogsFragment : Fragment() {
     }
 
     private fun clearLogs() {
-        RemoteBridge.clearEvents()
-        Toast.makeText(requireContext(), R.string.toast_cleared, Toast.LENGTH_SHORT).show()
+        val context = requireContext()
+        RuntimeStore.clear(context)
+        Toast.makeText(context, R.string.toast_cleared, Toast.LENGTH_SHORT).show()
         refresh()
     }
 

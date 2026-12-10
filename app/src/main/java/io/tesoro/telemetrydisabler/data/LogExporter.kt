@@ -12,7 +12,7 @@ import java.util.TimeZone
 object LogExporter {
     const val MIME_TYPE = "application/json"
 
-    private const val SCHEMA_VERSION = 1
+    private const val SCHEMA_VERSION = 2
     private val EVENT_FIELDS = listOf("t", "type", "app", "host", "msg")
 
     fun fileName(now: Long = System.currentTimeMillis()): String {
@@ -22,8 +22,7 @@ object LogExporter {
 
     fun buildJson(
         context: Context,
-        events: List<LogEvent>,
-        compactLogs: Boolean
+        events: List<LogEvent>
     ): String {
         val now = System.currentTimeMillis()
         val prefs = AppPrefs(context)
@@ -33,7 +32,6 @@ object LogExporter {
             .put("exported_at_iso", isoTime(now))
             .put("source", "logs_page_visible")
             .put("order", "newest_first")
-            .put("compact_logs", compactLogs)
             .put("hide_preinstalled", prefs.hidePreinstalledApps)
             .put("visible_event_count", events.size)
             .put("app", appInfo(context))
@@ -91,9 +89,9 @@ object LogExporter {
         profile: TargetProfile
     ): JSONObject {
         val info = TargetInfoLoader.load(context, profile.packageName)
-        val runtime = loadRuntimeState(profile.packageName)
+        val runtime = loadRuntimeState(context, profile.packageName)
         val status = runCatching {
-            RemoteBridge.statusJson(profile.packageName)?.let { JSONObject(it) }
+            RuntimeStore.status(context, profile.packageName)?.let { JSONObject(it) }
         }.getOrNull()
         return JSONObject()
             .put("package", profile.packageName)

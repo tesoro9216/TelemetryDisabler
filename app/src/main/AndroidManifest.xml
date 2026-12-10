@@ -11,6 +11,7 @@
     <application
         android:name=".TelemetryDisablerApp"
         android:allowBackup="false"
+        android:forceQueryable="true"
         android:description="@string/module_description"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
@@ -31,6 +32,7 @@
         <provider
             android:name=".data.RuntimeProvider"
             android:authorities="${applicationId}.runtime"
+            android:directBootAware="true"
             android:exported="true"
             android:grantUriPermissions="false" />
     </application>

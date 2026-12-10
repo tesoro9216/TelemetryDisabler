@@ -5,7 +5,6 @@ import org.json.JSONObject
 
 data class HookConfig(
     val modes: Map<String, TargetMode> = emptyMap(),
-    val compactLogs: Boolean = false,
     val hidePreinstalled: Boolean = false
 ) {
     fun modeFor(packageName: String): TargetMode =
@@ -28,7 +27,6 @@ data class HookConfig(
                 }
                 HookConfig(
                     modes = modes,
-                    compactLogs = json.optBoolean("compact_logs", false),
                     hidePreinstalled = json.optBoolean("hide_preinstalled", false)
                 )
             }.getOrDefault(HookConfig())
