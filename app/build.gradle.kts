@@ -42,7 +42,7 @@ android {
     defaultConfig {
         applicationId = "io.tesoro.telemetrydisabler"
         minSdk = 28
-        targetSdk = 34
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
     }
