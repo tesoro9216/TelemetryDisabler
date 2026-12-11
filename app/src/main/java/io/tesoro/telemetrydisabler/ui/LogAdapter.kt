@@ -49,8 +49,10 @@ class LogAdapter : ListAdapter<LogEvent, LogAdapter.ViewHolder>(DIFF) {
             } else {
                 context.getString(R.string.log_time_unknown)
             }
-            val hostSuffix = event.host?.let { " · $it" } ?: ""
-            binding.textLogMessage.text = formatMessage(context, event) + hostSuffix
+            val message = formatMessage(context, event)
+            binding.textLogMessage.text = event.host?.let { host ->
+                context.getString(R.string.log_message_with_host, message, host)
+            } ?: message
         }
     }
 

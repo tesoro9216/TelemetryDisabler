@@ -27,6 +27,7 @@
     <string name="lsposed_disconnected">未连接</string>
     <string name="last_event_label">最近事件</string>
     <string name="last_event_none">暂无事件</string>
+    <string name="last_event_value">%1$s · %2$s · %3$s</string>
 
 
     <string name="app_intro_title">隐藏应用数据上报</string>
@@ -54,10 +55,10 @@
     <string name="mode_off_desc">不拦截、不伪装，静默放行所有请求。</string>
 
     <string name="about_title">关于</string>
-    <string name="version_label">版本</string>
+    <string name="version_label">版本 %1$s</string>
     <string name="module_state_active">LSPosed 服务已连接</string>
     <string name="module_state_inactive">LSPosed 服务未连接</string>
-    <string name="target_package_label">目标包名</string>
+    <string name="target_package_label">目标包名 %1$s</string>
 
     <string name="logs_title">事件日志</string>
     <string name="clear_logs">清空</string>
@@ -78,6 +79,7 @@
     <string name="log_type_error">错误</string>
     <string name="log_type_unknown">事件</string>
     <string name="log_time_unknown">时间未知</string>
+    <string name="log_message_with_host">%1$s · %2$s</string>
     <string name="log_msg_hook_ready">已就绪</string>
     <string name="log_msg_hook_fallback">入口未适配，URL 阻断可用</string>
     <string name="log_msg_hook_unsupported">未适配</string>

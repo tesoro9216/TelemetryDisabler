@@ -2,6 +2,7 @@ package io.tesoro.telemetrydisabler.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import org.json.JSONObject
 
 class AppPrefs(context: Context) {
@@ -10,7 +11,7 @@ class AppPrefs(context: Context) {
 
     var hidePreinstalledApps: Boolean
         get() = prefs.getBoolean(KEY_HIDE_PREINSTALLED, false)
-        set(value) = prefs.edit().putBoolean(KEY_HIDE_PREINSTALLED, value).apply()
+        set(value) = prefs.edit { putBoolean(KEY_HIDE_PREINSTALLED, value) }
 
     fun modeFor(profile: TargetProfile): TargetMode = modeFor(profile.packageName)
 
@@ -20,17 +21,17 @@ class AppPrefs(context: Context) {
     }
 
     fun setMode(profile: TargetProfile, mode: TargetMode) {
-        prefs.edit().putString(KEY_MODE_PREFIX + profile.packageName, mode.wire).apply()
+        prefs.edit { putString(KEY_MODE_PREFIX + profile.packageName, mode.wire) }
     }
 
     fun resetAllModesToOff() {
-        val editor = prefs.edit()
-        TargetProfiles.ALL.forEach {
-            editor.putString(KEY_MODE_PREFIX + it.packageName, TargetMode.OFF.wire)
+        prefs.edit {
+            TargetProfiles.ALL.forEach {
+                putString(KEY_MODE_PREFIX + it.packageName, TargetMode.OFF.wire)
+            }
+            putBoolean(KEY_MODES_RESET_V2, true)
+            remove(KEY_LEGACY_MODE)
         }
-        editor.putBoolean(KEY_MODES_RESET_V2, true)
-        editor.remove(KEY_LEGACY_MODE)
-        editor.apply()
     }
 
     fun initTargetModes() {

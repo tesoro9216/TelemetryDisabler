@@ -21,6 +21,7 @@ import io.tesoro.telemetrydisabler.data.loadRuntimeStates
 import io.tesoro.telemetrydisabler.databinding.FragmentStatusBinding
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
 
 class StatusFragment : Fragment() {
 
@@ -80,12 +81,14 @@ class StatusFragment : Fragment() {
         val activeTargets = TargetProfiles.ALL.count { profile ->
             prefs.modeFor(profile) != TargetMode.OFF && installed[profile] == true
         }
-        binding.textInterceptedApps.text = activeTargets.toString()
+        binding.textInterceptedApps.text =
+            String.format(Locale.getDefault(), "%d", activeTargets)
 
         val protectionCount = RuntimeStore.counts(context).let {
             it.blocked + it.spoof + it.hidden
         }
-        binding.textProtectionCount.text = protectionCount.toString()
+        binding.textProtectionCount.text =
+            String.format(Locale.getDefault(), "%d", protectionCount)
 
         updateLsposed()
         updateTargetSummary(states, installed)
@@ -148,7 +151,12 @@ class StatusFragment : Fragment() {
             ?: event.appPackage
             ?: "?"
         val time = formatTime(event.time)
-        binding.textLastEvent.text = "$target · ${event.message} · $time"
+        binding.textLastEvent.text = getString(
+            R.string.last_event_value,
+            target,
+            event.message,
+            time
+        )
     }
 
     private fun formatTime(time: Long): String =

@@ -31,10 +31,11 @@ class SettingsFragment : Fragment() {
                 .getPackageInfo(requireContext().packageName, 0)
                 .versionName
         }.getOrNull() ?: getString(R.string.module_version_unknown)
-        binding.textAppVersion.text = getString(R.string.version_label) + " " + versionName
-        binding.textTargetPackage.text =
-            getString(R.string.target_package_label) + " " +
-                TargetProfiles.ALL.joinToString(" / ") { it.packageName }
+        binding.textAppVersion.text = getString(R.string.version_label, versionName)
+        binding.textTargetPackage.text = getString(
+            R.string.target_package_label,
+            TargetProfiles.ALL.joinToString(" / ") { it.packageName }
+        )
         refreshModuleState()
     }
 

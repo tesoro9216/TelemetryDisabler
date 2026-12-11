@@ -2,6 +2,7 @@ package io.tesoro.telemetrydisabler.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 
@@ -42,10 +43,9 @@ object RemoteBridge : XposedServiceHelper.OnServiceListener {
     fun syncConfig() {
         val service = currentService ?: return
         runCatching {
-            service.getRemotePreferences(CONFIG_GROUP)
-                .edit()
-                .putString(CONFIG_KEY, appPrefs.configJson())
-                .apply()
+            service.getRemotePreferences(CONFIG_GROUP).edit {
+                putString(CONFIG_KEY, appPrefs.configJson())
+            }
         }
     }
 
