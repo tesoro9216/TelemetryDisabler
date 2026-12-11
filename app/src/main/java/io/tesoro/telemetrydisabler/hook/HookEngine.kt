@@ -114,14 +114,26 @@ class HookEngine(
                 parameterTypes = arrayOf(String::class.java, ByteArray::class.java, ByteArray::class.java)
             ),
             HookCandidate(
-                label = "SystemHelper 4.x / g1.f.g",
+                label = "SystemHelper 4.0.0-20260910 / g1.f.g",
                 className = "g1.f",
                 methodName = "g",
                 parameterTypes = arrayOf(String::class.java, ByteArray::class.java, ByteArray::class.java)
             ),
             HookCandidate(
-                label = "SystemHelper 4.x / g1.f.f",
+                label = "SystemHelper 4.0.0-20260910 / g1.f.f",
                 className = "g1.f",
+                methodName = "f",
+                parameterTypes = arrayOf(String::class.java, ByteArray::class.java)
+            ),
+            HookCandidate(
+                label = "SystemHelper 4.0.0-20261025 / i1.f.g",
+                className = "i1.f",
+                methodName = "g",
+                parameterTypes = arrayOf(String::class.java, ByteArray::class.java, ByteArray::class.java)
+            ),
+            HookCandidate(
+                label = "SystemHelper 4.0.0-20261025 / i1.f.f",
+                className = "i1.f",
                 methodName = "f",
                 parameterTypes = arrayOf(String::class.java, ByteArray::class.java)
             )
@@ -156,7 +168,7 @@ class HookEngine(
         failed: MutableList<String>
     ): Boolean {
         val candidate = HookCandidate(
-            label = "DMReg / MTSDK.businessReport",
+            label = "DMReg 15.x-16.x / MTSDK.businessReport",
             className = "com.richinfo.mthttp.MTSDK",
             methodName = "businessReport",
             parameterTypes = emptyArray()
@@ -190,13 +202,18 @@ class HookEngine(
                 parameterTypes = emptyArray()
             ),
             HookCandidate(
-                label = "Registration 16.x / i1.j.run",
+                label = "Registration 16.0.5 / i1.j.run",
                 className = "i1.j",
+                methodName = "run",
+                parameterTypes = emptyArray()
+            ),
+            HookCandidate(
+                label = "Registration 16.0.6 / i1.k.run",
+                className = "i1.k",
                 methodName = "run",
                 parameterTypes = emptyArray()
             )
         )
-        var ready = false
         for (candidate in candidates) {
             val method = findMethod(candidate) ?: run {
                 failed += candidate.label
@@ -213,12 +230,11 @@ class HookEngine(
             }
             if (installed) {
                 resolved += candidate.label
-                ready = true
-            } else {
-                failed += candidate.label
+                return true
             }
+            failed += candidate.label
         }
-        return ready
+        return false
     }
 
     private fun installHideHooks(
