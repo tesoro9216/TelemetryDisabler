@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Release version name, for example 0.3.2"
+        description: "Release version name, for example 0.3.3"
         required: true
-        default: "0.3.2"
+        default: "0.3.3"
         type: string
       version_code:
-        description: "Android versionCode, for example 32"
+        description: "Android versionCode, for example 33"
         required: true
-        default: "32"
+        default: "33"
         type: string
       draft:
         description: "Create the release as a draft"
